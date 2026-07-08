@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loot Radar — Live Free Game Giveaways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-blip"></span>
+    <span class="brand-name">LOOT RADAR</span>
+  </div>
+  <p class="brand-tag">Live free game &amp; loot giveaways, refreshed on every visit</p>
+</header>
+
+<main class="wrap">
+
+  <form class="filters" method="GET">
+    <div class="filter-field">
+      <label for="platform">Platform</label>
+      <select name="platform" id="platform">
+        {% for value, label in platforms %}
+        <option value="{{ value }}" {% if value == selected_platform %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="type">Type</label>
+      <select name="type" id="type">
+        {% for value, label in types %}
+        <option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="sort_by">Sort by</label>
+      <select name="sort_by" id="sort_by">
+        {% for value, label in sorts %}
+        <option value="{{ value }}" {% if value == selected_sort %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="btn-filter">Apply</button>
+  </form>
+
+  {% if error %}
+  <div class="alert">{{ error }}</div>
+  {% endif %}
+
+  {% if not error and giveaways|length == 0 %}
+  <div class="empty-state">
+    <p>No giveaways match those filters right now — try widening your search.</p>
+  </div>
+  {% endif %}
+
+  {% if giveaways %}
+  <p class="results-count">{{ giveaways|length }} live giveaway{{ 's' if giveaways|length != 1 else '' }}</p>
+
+  <div class="grid">
+    {% for g in giveaways %}
+    <article class="card">
+      <div class="card-image" style="background-image: url('{{ g.image }}');">
+        <span class="card-type type-{{ g.type }}">{{ g.type }}</span>
+        {% if g.worth != 'N/A' %}
+        <span class="card-worth">{{ g.worth }}</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">{{ g.title }}</h3>
+        <p class="card-meta">{{ g.platforms }}</p>
+        <div class="card-footer">
+          <span class="card-users">{{ "{:,}".format(g.users) }} claimed</span>
+          <a href="{{ g.open_giveaway_url }}" target="_blank" rel="noopener" class="btn-claim">Claim →</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</main>
+
+<footer class="footer">
+  <p>Data provided by <a href="https://www.gamerpower.com" target="_blank" rel="noopener">GamerPower.com</a></p>
+</footer>
+
+</body>
+</html>
